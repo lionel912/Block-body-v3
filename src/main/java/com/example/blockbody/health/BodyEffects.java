@@ -59,7 +59,8 @@ public final class BodyEffects {
         }
         if (heavyParts > 0) {
             int amplifier = heavyParts >= 3 ? 1 : 0;
-            player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 45, amplifier, true, false, true));
+        
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, amplifier, true, false, true));
         }
     }
 }
