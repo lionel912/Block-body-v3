@@ -1,7 +1,9 @@
 package com.example.blockbody.client;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 
 public class BlockBodyScreen extends Screen {
@@ -12,78 +14,71 @@ public class BlockBodyScreen extends Screen {
 
     @Override
     protected void init() {
-        int buttonWidth = 100;
-        int buttonHeight = 20;
-
         addRenderableWidget(
             net.minecraft.client.gui.components.Button.builder(
-                Component.literal("Tutup"),
+                Component.literal("X"),
                 button -> onClose()
             ).bounds(
-                width / 2 - buttonWidth / 2,
-                height - 35,
-                buttonWidth,
-                buttonHeight
+                width / 2 + 77,
+                height / 2 - 105,
+                20,
+                20
             ).build()
+        );
+    }
+
+    private void drawSlot(
+        GuiGraphics g, int x, int y, String label
+    ) {
+        g.fill(x, y, x + 36, y + 36, 0xFF111111);
+        g.fill(x + 2, y + 2, x + 34, y + 34, 0xFF777777);
+        g.fill(x + 4, y + 4, x + 32, y + 32, 0xFF303030);
+
+        g.drawCenteredString(
+            font, label, x + 18, y + 39, 0xFFFFFFFF
         );
     }
 
     @Override
     public void render(
-        GuiGraphics graphics,
+        GuiGraphics g,
         int mouseX,
         int mouseY,
         float partialTick
     ) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        renderBackground(g, mouseX, mouseY, partialTick);
 
-        graphics.drawCenteredString(
-            font,
-            "BLOCKBODY",
-            width / 2,
-            25,
-            0xFFFFFF
+        int cx = width / 2;
+        int cy = height / 2;
+
+        // Panel utama
+        g.fill(cx - 105, cy - 110, cx + 105, cy + 110, 0xFF111111);
+        g.fill(cx - 101, cy - 106, cx + 101, cy + 106, 0xFF454545);
+
+        g.drawString(
+            font, "BlockBody", cx - 90, cy - 96, 0xFFFFFFFF
         );
 
-        String[] parts = {
-            "Head",
-            "Body",
-            "Left Arm",
-            "Right Arm",
-            "Legs"
-        };
-
-        int slotSize = 40;
-        int gap = 10;
-        int totalWidth = parts.length * slotSize
-            + (parts.length - 1) * gap;
-        int startX = (width - totalWidth) / 2;
-        int slotY = height / 2 - 15;
-
-        for (int i = 0; i < parts.length; i++) {
-            int x = startX + i * (slotSize + gap);
-
-            graphics.fill(
-                x, slotY,
-                x + slotSize, slotY + slotSize,
-                0xFF555555
-            );
-
-            graphics.fill(
-                x + 2, slotY + 2,
-                x + slotSize - 2, slotY + slotSize - 2,
-                0xFF222222
-            );
-
-            graphics.drawCenteredString(
-                font,
-                parts[i],
-                x + slotSize / 2,
-                slotY + slotSize + 6,
-                0xFFFFFF
+        // Preview pemain
+        if (Minecraft.getInstance().player != null) {
+            InventoryScreen.renderEntityInInventoryFollowsMouse(
+                g,
+                cx - 35, cy - 55,
+                cx + 35, cy + 55,
+                35, 0.0F,
+                (float) mouseX,
+                (float) mouseY,
+                Minecraft.getInstance().player
             );
         }
 
-        super.render(graphics, mouseX, mouseY, partialTick);
+        // Slot bagian tubuh
+        drawSlot(g, cx - 18, cy - 76, "Head");
+        drawSlot(g, cx - 77, cy - 18, "L Arm");
+        drawSlot(g, cx + 41, cy - 18, "R Arm");
+        drawSlot(g, cx - 18, cy + 47, "Legs");
+        drawSlot(g, cx + 60, cy + 47, "Body");
+
+        super.render(g, mouseX, mouseY, partialTick);
     }
 }
