@@ -30,8 +30,8 @@ public final class BlockBodyClient {
         int left = (event.getScreen().width - 176) / 2;
         int top = (event.getScreen().height - 166) / 2;
 
-        event.addListener(Button.builder(
-            Component.literal("B"),
+        event.addListener(Button.builder()
+            Component.empty(),
             button -> open = !open
         ).bounds(left + 4, top + 5, 18, 18).build());
     }
