@@ -11,10 +11,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
-@EventBusSubscriber(
-    modid = BlockBody.MODID,
-    value = Dist.CLIENT
-)
+@EventBusSubscriber(modid = BlockBody.MODID, value = Dist.CLIENT)
 public final class BlockBodyClient {
     private static boolean open = false;
 
@@ -30,428 +27,50 @@ public final class BlockBodyClient {
         int left = (event.getScreen().width - 176) / 2;
         int top = (event.getScreen().height - 166) / 2;
 
-        event.addListener(Button.builder()
+        event.addListener(Button.builder(
             Component.empty(),
             button -> open = !open
-        ).bounds(left + 4, top + 5, 18, 18).build());
+        ).bounds(left + 28, top + 5, 18, 18).build());
     }
 
     @SubscribeEvent
     public static void onScreenRender(ScreenEvent.Render.Post event) {
-        if (!open ||
-            !(event.getScreen() instanceof InventoryScreen)) {
-            return;
-        }
+        if (!(event.getScreen() instanceof InventoryScreen)) return;
 
         GuiGraphics g = event.getGuiGraphics();
-        var font = Minecraft.getInstance().font;
-
-        int x = (event.getScreen().width - 176) / 2 + 180;
-        int y = (event.getScreen().height - 166) / 2;
-
-        g.fill(x, y, x + 120, y + 150, 0xFF373737);
-        g.fill(x + 1, y + 1, x + 119, y + 149, 0xFFC6C6C6);
-
-        g.drawString(
-            font, "BlockBody",
-            x + 8, y + 8, 0xFF303030, false
-        );
-
-        String[] parts = {
-            "Kepala", "Badan", "Tangan kiri",
-            "Tangan kanan", "Kaki"
-        };
-
-        for (int i = 0; i < parts.length; i++) {
-            int sy = y + 29 + i * 23;
-
-            g.fill(x + 8, sy, x + 29, sy + 21, 0xFF555555);
-            g.fill(x + 10, sy + 2, x + 27, sy + 19, 0xFF999999);
-
-            g.drawString(
-                font, parts[i],
-                x + 34, sy + 7, 0xFF303030, false
-            );
-        }
-    }
-}package com.example.blockbody.client;
-
-import com.example.blockbody.BlockBody;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.network.chat.Component;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-
-@EventBusSubscriber(
-    modid = BlockBody.MODID,
-    value = Dist.CLIENT
-)
-public final class BlockBodyClient {
-    private static boolean open = false;
-
-    private BlockBodyClient() {}
-
-    @SubscribeEvent
-    public static void onScreenInit(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof InventoryScreen)) {
-            open = false;
-            return;
-        }
-
         int left = (event.getScreen().width - 176) / 2;
         int top = (event.getScreen().height - 166) / 2;
 
-        event.addListener(Button.builder(
-            Component.literal("B"),
-            button -> open = !open
-        ).bounds(left + 4, top + 5, 18, 18).build());
-    }
+        // Ikon pixel-art muka Steve
+        int x = left + 31;
+        int y = top + 8;
 
-    @SubscribeEvent
-    public static void onScreenRender(ScreenEvent.Render.Post event) {
-        if (!open ||
-            !(event.getScreen() instanceof InventoryScreen)) {
-            return;
-        }
+        g.fill(x, y, x + 12, y + 12, 0xFFC58B58);
+        g.fill(x, y, x + 12, y + 4, 0xFF51351F);
+        g.fill(x, y + 2, x + 2, y + 6, 0xFF51351F);
+        g.fill(x + 10, y + 2, x + 12, y + 6, 0xFF51351F);
+        g.fill(x + 2, y + 5, x + 5, y + 7, 0xFF202D39);
+        g.fill(x + 7, y + 5, x + 10, y + 7, 0xFF202D39);
+        g.fill(x + 5, y + 8, x + 7, y + 10, 0xFF68442B);
+        g.fill(x + 4, y + 10, x + 8, y + 12, 0xFF68442B);
 
-        GuiGraphics g = event.getGuiGraphics();
-        var font = Minecraft.getInstance().font;
+        if (!open) return;
 
-        int x = (event.getScreen().width - 176) / 2 + 180;
-        int y = (event.getScreen().height - 166) / 2;
+        // Panel ringkas di sebelah kiri armor vanilla
+        int px = left - 22;
+        int py = top + 8;
 
-        g.fill(x, y, x + 120, y + 150, 0xFF373737);
-        g.fill(x + 1, y + 1, x + 119, y + 149, 0xFFC6C6C6);
+        g.fill(px - 2, py - 2, px + 20, py + 6 * 18 + 4,
+               0xFF373737);
+        g.fill(px - 1, py - 1, px + 19, py + 6 * 18 + 3,
+               0xFFC6C6C6);
 
-        g.drawString(
-            font, "BlockBody",
-            x + 8, y + 8, 0xFF303030, false
-        );
+        for (int i = 0; i < 6; i++) {
+            int sy = py + i * 18;
 
-        String[] parts = {
-            "Kepala", "Badan", "Tangan kiri",
-            "Tangan kanan", "Kaki"
-        };
-
-        for (int i = 0; i < parts.length; i++) {
-            int sy = y + 29 + i * 23;
-
-            g.fill(x + 8, sy, x + 29, sy + 21, 0xFF555555);
-            g.fill(x + 10, sy + 2, x + 27, sy + 19, 0xFF999999);
-
-            g.drawString(
-                font, parts[i],
-                x + 34, sy + 7, 0xFF303030, false
-            );
+            g.fill(px, sy, px + 18, sy + 18, 0xFF373737);
+            g.fill(px + 1, sy + 1, px + 17, sy + 17, 0xFF8B8B8B);
+            g.fill(px + 2, sy + 2, px + 16, sy + 16, 0xFFC6C6C6);
         }
     }
-}package com.example.blockbody.client;
-
-import com.example.blockbody.BlockBody;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.network.chat.Component;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-
-@EventBusSubscriber(
-    modid = BlockBody.MODID,
-    value = Dist.CLIENT
-)
-public final class BlockBodyClient {
-    private static boolean open = false;
-
-    private BlockBodyClient() {}
-
-    @SubscribeEvent
-    public static void onScreenInit(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof InventoryScreen)) {
-            open = false;
-            return;
-        }
-
-        int left = (event.getScreen().width - 176) / 2;
-        int top = (event.getScreen().height - 166) / 2;
-
-        event.addListener(Button.builder(
-            Component.literal("B"),
-            button -> open = !open
-        ).bounds(left + 4, top + 5, 18, 18).build());
-    }
-
-    @SubscribeEvent
-    public static void onScreenRender(ScreenEvent.Render.Post event) {
-        if (!open ||
-            !(event.getScreen() instanceof InventoryScreen)) {
-            return;
-        }
-
-        GuiGraphics g = event.getGuiGraphics();
-        var font = Minecraft.getInstance().font;
-
-        int x = (event.getScreen().width - 176) / 2 + 180;
-        int y = (event.getScreen().height - 166) / 2;
-
-        g.fill(x, y, x + 120, y + 150, 0xFF373737);
-        g.fill(x + 1, y + 1, x + 119, y + 149, 0xFFC6C6C6);
-
-        g.drawString(
-            font, "BlockBody",
-            x + 8, y + 8, 0xFF303030, false
-        );
-
-        String[] parts = {
-            "Kepala", "Badan", "Tangan kiri",
-            "Tangan kanan", "Kaki"
-        };
-
-        for (int i = 0; i < parts.length; i++) {
-            int sy = y + 29 + i * 23;
-
-            g.fill(x + 8, sy, x + 29, sy + 21, 0xFF555555);
-            g.fill(x + 10, sy + 2, x + 27, sy + 19, 0xFF999999);
-
-            g.drawString(
-                font, parts[i],
-                x + 34, sy + 7, 0xFF303030, false
-            );
-        }
-    }
-}package com.example.blockbody.client;
-
-import com.example.blockbody.BlockBody;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.network.chat.Component;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-
-@EventBusSubscriber(
-    modid = BlockBody.MODID,
-    value = Dist.CLIENT
-)
-public final class BlockBodyClient {
-    private static boolean open = false;
-
-    private BlockBodyClient() {}
-
-    @SubscribeEvent
-    public static void onScreenInit(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof InventoryScreen)) {
-            open = false;
-            return;
-        }
-
-        int left = (event.getScreen().width - 176) / 2;
-        int top = (event.getScreen().height - 166) / 2;
-
-        event.addListener(Button.builder(
-            Component.literal("B"),
-            button -> open = !open
-        ).bounds(left + 4, top + 5, 18, 18).build());
-    }
-
-    @SubscribeEvent
-    public static void onScreenRender(ScreenEvent.Render.Post event) {
-        if (!open ||
-            !(event.getScreen() instanceof InventoryScreen)) {
-            return;
-        }
-
-        GuiGraphics g = event.getGuiGraphics();
-        var font = Minecraft.getInstance().font;
-
-        int x = (event.getScreen().width - 176) / 2 + 180;
-        int y = (event.getScreen().height - 166) / 2;
-
-        g.fill(x, y, x + 120, y + 150, 0xFF373737);
-        g.fill(x + 1, y + 1, x + 119, y + 149, 0xFFC6C6C6);
-
-        g.drawString(
-            font, "BlockBody",
-            x + 8, y + 8, 0xFF303030, false
-        );
-
-        String[] parts = {
-            "Kepala", "Badan", "Tangan kiri",
-            "Tangan kanan", "Kaki"
-        };
-
-        for (int i = 0; i < parts.length; i++) {
-            int sy = y + 29 + i * 23;
-
-            g.fill(x + 8, sy, x + 29, sy + 21, 0xFF555555);
-            g.fill(x + 10, sy + 2, x + 27, sy + 19, 0xFF999999);
-
-            g.drawString(
-                font, parts[i],
-                x + 34, sy + 7, 0xFF303030, false
-            );
-        }
-    }
-}package com.example.blockbody.client;
-
-import com.example.blockbody.BlockBody;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.network.chat.Component;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-
-@EventBusSubscriber(
-    modid = BlockBody.MODID,
-    value = Dist.CLIENT
-)
-public final class BlockBodyClient {
-    private static boolean open = false;
-
-    private BlockBodyClient() {}
-
-    @SubscribeEvent
-    public static void onScreenInit(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof InventoryScreen)) {
-            open = false;
-            return;
-        }
-
-        int left = (event.getScreen().width - 176) / 2;
-        int top = (event.getScreen().height - 166) / 2;
-
-        event.addListener(Button.builder(
-            Component.literal("B"),
-            button -> open = !open
-        ).bounds(left + 4, top + 5, 18, 18).build());
-    }
-
-    @SubscribeEvent
-    public static void onScreenRender(ScreenEvent.Render.Post event) {
-        if (!open ||
-            !(event.getScreen() instanceof InventoryScreen)) {
-            return;
-        }
-
-        GuiGraphics g = event.getGuiGraphics();
-        var font = Minecraft.getInstance().font;
-
-        int x = (event.getScreen().width - 176) / 2 + 180;
-        int y = (event.getScreen().height - 166) / 2;
-
-        g.fill(x, y, x + 120, y + 150, 0xFF373737);
-        g.fill(x + 1, y + 1, x + 119, y + 149, 0xFFC6C6C6);
-
-        g.drawString(
-            font, "BlockBody",
-            x + 8, y + 8, 0xFF303030, false
-        );
-
-        String[] parts = {
-            "Kepala", "Badan", "Tangan kiri",
-            "Tangan kanan", "Kaki"
-        };
-
-        for (int i = 0; i < parts.length; i++) {
-            int sy = y + 29 + i * 23;
-
-            g.fill(x + 8, sy, x + 29, sy + 21, 0xFF555555);
-            g.fill(x + 10, sy + 2, x + 27, sy + 19, 0xFF999999);
-
-            g.drawString(
-                font, parts[i],
-                x + 34, sy + 7, 0xFF303030, false
-            );
-        }
-    }
-}package com.example.blockbody.client;
-
-import com.example.blockbody.BlockBody;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.network.chat.Component;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-
-@EventBusSubscriber(
-    modid = BlockBody.MODID,
-    value = Dist.CLIENT
-)
-public final class BlockBodyClient {
-    private static boolean open = false;
-
-    private BlockBodyClient() {}
-
-    @SubscribeEvent
-    public static void onScreenInit(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof InventoryScreen)) {
-            open = false;
-            return;
-        }
-
-        int left = (event.getScreen().width - 176) / 2;
-        int top = (event.getScreen().height - 166) / 2;
-
-        event.addListener(Button.builder(
-            Component.literal("B"),
-            button -> open = !open
-        ).bounds(left + 4, top + 5, 18, 18).build());
-    }
-
-    @SubscribeEvent
-    public static void onScreenRender(ScreenEvent.Render.Post event) {
-        if (!open ||
-            !(event.getScreen() instanceof InventoryScreen)) {
-            return;
-        }
-
-        GuiGraphics g = event.getGuiGraphics();
-        var font = Minecraft.getInstance().font;
-
-        int x = (event.getScreen().width - 176) / 2 + 180;
-        int y = (event.getScreen().height - 166) / 2;
-
-        g.fill(x, y, x + 120, y + 150, 0xFF373737);
-        g.fill(x + 1, y + 1, x + 119, y + 149, 0xFFC6C6C6);
-
-        g.drawString(
-            font, "BlockBody",
-            x + 8, y + 8, 0xFF303030, false
-        );
-
-        String[] parts = {
-            "Kepala", "Badan", "Tangan kiri",
-            "Tangan kanan", "Kaki"
-        };
-
-        for (int i = 0; i < parts.length; i++) {
-            int sy = y + 29 + i * 23;
-
-            g.fill(x + 8, sy, x + 29, sy + 21, 0xFF555555);
-            g.fill(x + 10, sy + 2, x + 27, sy + 19, 0xFF999999);
-
-            g.drawString(
-                font, parts[i],
-                x + 34, sy + 7, 0xFF303030, false
-            );
-        }
-    }
-}v
+}
