@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:wool",
+    "#minecraft:wool_carpets",
+    "#minecraft:leaves",
+    "minecraft:hay_block",
+    "minecraft:moss_block",
+    "minecraft:moss_carpet",
+    "minecraft:sponge",
+    "minecraft:snow_block",
+    "minecraft:honey_block",
+    "minecraft:cobweb"
+  ]
+}

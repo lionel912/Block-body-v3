@@ -1,4 +1,4 @@
-# BlockBody 0.4.0 (Minecraft 1.21.1, NeoForge 21.1.213, Java 21)
+# BlockBody 0.5.0 (Minecraft 1.21.1, NeoForge 21.1.213, Java 21)
 
 Pasang blok asli sebagai bagian tubuh pemain.
 
@@ -8,10 +8,15 @@ Pasang blok asli sebagai bagian tubuh pemain.
 3. Klik blok di inventory, lalu klik slot Head / Body / Arm / Leg. Shift-klik juga bisa.
 4. Tombol bulat, x, Esc, atau E mengembalikan ke inventory biasa.
 
-## Efek
-- Netherrack, obsidian, basalt, blackstone, ancient debris, netherite, magma: Fire Resistance.
-- Blok berat (obsidian, deepslate, anvil, blok logam, dll.): Slowness; 3 bagian atau lebih Slowness II.
-- Tiap blok memberi bonus max health sesuai tier; blok rapuh hanya 35% dari bonusnya.
+## Efek (cek angkanya dengan `/blockbody status`)
+- Serangan: berkurang sampai 40% sesuai kekerasan blok.
+- Ledakan: berkurang sampai 60% sesuai blast resistance.
+- Api: blok tahan api -15% per bagian; blok mudah terbakar +12% per bagian (hanya saat kena damage api).
+- Jatuh: tag `fall_soft` (wool, hay, daun, dll.), paling kuat di kaki.
+- Slime di kaki: memantul (jongkok untuk mematikan).
+- Berat: -4% speed per bagian. Es, redstone block, powered rail di kaki: +8% per kaki.
+- Menambang: tangan utama kosong + lengan utama lebih keras dari target.
+- Bonus max health sesuai tier.
 
 ## Perintah
 `/blockbody status`, `/blockbody reset [bagian]`, `/blockbody set <bagian> <blok>` (op).

@@ -1,66 +1,58 @@
 package com.example.blockbody.health;
 
 import com.example.blockbody.BlockBody;
-import com.example.blockbody.data.BodyData;
-import com.example.blockbody.data.BodyPart;
 import com.example.blockbody.data.ModAttachments;
+import com.example.blockbody.network.BouncePayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Applies short refreshed effects based on currently equipped body blocks. */
+/** Efek yang hanya berlaku saat kejadiannya terjadi (damage dan jatuh). Semua di server. */
 @EventBusSubscriber(modid = BlockBody.MODID)
 public final class BodyEffects {
     private BodyEffects() {}
 
-    private static boolean isFireproof(Block block) {
-        return block == Blocks.NETHERRACK || block == Blocks.OBSIDIAN
-                || block == Blocks.CRYING_OBSIDIAN || block == Blocks.BASALT
-                || block == Blocks.POLISHED_BASALT || block == Blocks.BLACKSTONE
-                || block == Blocks.POLISHED_BLACKSTONE || block == Blocks.ANCIENT_DEBRIS
-                || block == Blocks.NETHERITE_BLOCK || block == Blocks.MAGMA_BLOCK;
-    }
-
-    private static boolean isHeavy(Block block) {
-        return block == Blocks.OBSIDIAN || block == Blocks.CRYING_OBSIDIAN
-                || block == Blocks.ANVIL || block == Blocks.CHIPPED_ANVIL
-                || block == Blocks.DAMAGED_ANVIL || block == Blocks.DEEPSLATE
-                || block == Blocks.COBBLED_DEEPSLATE || block == Blocks.IRON_BLOCK
-                || block == Blocks.GOLD_BLOCK || block == Blocks.COPPER_BLOCK
-                || block == Blocks.RAW_IRON_BLOCK || block == Blocks.RAW_GOLD_BLOCK
-                || block == Blocks.RAW_COPPER_BLOCK || block == Blocks.ANCIENT_DEBRIS
-                || block == Blocks.NETHERITE_BLOCK;
+    private static BodyStats stats(ServerPlayer player) {
+        return BodyStats.of(player.getData(ModAttachments.BODY), player.level(), player.blockPosition());
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()) return;
+    public static void onDamage(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        DamageSource source = event.getSource();
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
 
-        BodyData body = player.getData(ModAttachments.BODY);
-        boolean fireproof = false;
-        int heavyParts = 0;
-        for (BodyPart part : BodyPart.values()) {
-            BlockState state = body.state(part);
-            if (state.isAir()) continue;
-            Block block = state.getBlock();
-            fireproof |= isFireproof(block);
-            if (isHeavy(block)) heavyParts++;
+        BodyStats stats = stats(player);
+        float multiplier = 1.0F;
+        if (source.is(DamageTypeTags.IS_FIRE)) {
+            multiplier = (1.0F + stats.fireWeakness()) * (1.0F - stats.fireResist());
+        } else if (source.is(DamageTypeTags.IS_EXPLOSION)) {
+            multiplier = 1.0F - stats.blastReduction();
+        } else if (source.is(DamageTypeTags.IS_FALL)) {
+            multiplier = 1.0F - stats.fallReduction();
+        } else if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
+            multiplier = 1.0F - stats.physicalReduction();
         }
+        event.setAmount(event.getAmount() * multiplier);
+    }
 
-        // Refresh short duration while the qualifying block is equipped.
-        if (fireproof) {
-            player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 45, 0, true, false, true));
-        }
-        if (heavyParts > 0) {
-            int amplifier = heavyParts >= 3 ? 1 : 0;
-        
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, amplifier, true, false, true));
-        }
+    /** Slime di kaki: memantul, kecuali sambil jongkok. Pantulan mengecil sampai berhenti. */
+    @SubscribeEvent
+    public static void onFall(LivingFallEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        float distance = event.getDistance();
+        if (distance < 2.0F || player.isShiftKeyDown() || !stats(player).slimeLegs()) return;
+
+        event.setCanceled(true);
+        float velocity = (float) Math.min(1.6, Math.sqrt(2 * 0.08 * distance) * 0.8);
+        PacketDistributor.sendToPlayer(player, new BouncePayload(velocity));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.SLIME_BLOCK_FALL,
+                player.getSoundSource(), 1.0F, 1.0F);
     }
 }

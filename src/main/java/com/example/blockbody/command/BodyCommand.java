@@ -4,6 +4,7 @@ import com.example.blockbody.BlockBody;
 import com.example.blockbody.data.BodyData;
 import com.example.blockbody.data.BodyPart;
 import com.example.blockbody.data.ModAttachments;
+import com.example.blockbody.health.BodyStats;
 import com.example.blockbody.health.HealthBonus;
 import com.example.blockbody.menu.BodyMenu;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -63,6 +64,12 @@ public final class BodyCommand {
                             "Bagian tubuh terisi: " + filled + "/" + BodyPart.values().length
                                     + " | Bonus Max Health: +" + bonus
                                     + " poin darah (" + (bonus / 2.0) + " hati)"), false);
+                    BodyStats s = BodyStats.of(data, player.level(), player.blockPosition());
+                    c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                            "Serangan -%.0f%% | Ledakan -%.0f%% | Jatuh -%.0f%%\nApi -%.0f%% / +%.0f%% | Speed %+.0f%% | Slime: %s",
+                            s.physicalReduction() * 100, s.blastReduction() * 100, s.fallReduction() * 100,
+                            s.fireResist() * 100, s.fireWeakness() * 100,
+                            (s.speedBonus() - s.heavyPenalty()) * 100, s.slimeLegs() ? "ya" : "tidak")), false);
                     return 1;
                 })));
     }

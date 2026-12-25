@@ -113,6 +113,7 @@ public final class HealthBonus {
      * Modifier permanen ikut tersimpan, sehingga darah tidak terpotong saat masuk dunia lagi.
      */
     public static void apply(ServerPlayer player) {
+        BodyAttributes.apply(player);
         AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
         if (maxHealth == null) {
             return;

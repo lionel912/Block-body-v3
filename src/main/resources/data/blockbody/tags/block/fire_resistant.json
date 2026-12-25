@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:netherrack",
+    "minecraft:nether_bricks",
+    "minecraft:red_nether_bricks",
+    "minecraft:magma_block",
+    "minecraft:basalt",
+    "minecraft:polished_basalt",
+    "minecraft:smooth_basalt",
+    "minecraft:blackstone",
+    "minecraft:polished_blackstone",
+    "minecraft:polished_blackstone_bricks",
+    "minecraft:gilded_blackstone",
+    "minecraft:ancient_debris",
+    "minecraft:netherite_block"
+  ]
+}
