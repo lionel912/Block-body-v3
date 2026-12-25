@@ -2,14 +2,15 @@
   "replace": false,
   "values": [
     "#minecraft:wool",
-    "#minecraft:wool_carpets",
     "#minecraft:leaves",
-    "minecraft:hay_block",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
     "minecraft:moss_block",
     "minecraft:moss_carpet",
-    "minecraft:sponge",
+    "minecraft:snow",
     "minecraft:snow_block",
-    "minecraft:honey_block",
     "minecraft:cobweb"
   ]
 }
