@@ -1,8 +1,13 @@
 {
   "replace": false,
   "values": [
-    "#minecraft:ice",
-    "minecraft:redstone_block",
-    "minecraft:powered_rail"
+    "#blockbody:fall_soft",
+    "#minecraft:wool",
+    "#blockbody:easy_break",
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:rooted_dirt",
+    "minecraft:ice",
+    "minecraft:blue_ice"
   ]
 }
