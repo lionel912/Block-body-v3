@@ -18,7 +18,13 @@ public final class ModNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(
+        var registrar = event.registrar("2");
+        registrar.playToServer(
+                OpenBodyMenuPayload.TYPE,
+                OpenBodyMenuPayload.STREAM_CODEC,
+                OpenBodyMenuPayload::handle
+        );
+        registrar.playToClient(
                 BodySyncPayload.TYPE,
                 BodySyncPayload.STREAM_CODEC,
                 BodySyncPayload::handle
@@ -28,7 +34,7 @@ public final class ModNetwork {
     public static BodySyncPayload payloadFor(Player player) {
         return new BodySyncPayload(
                 player.getId(),
-                player.getData(ModAttachments.BODY).blocks()
+                player.getData(ModAttachments.BODY).blockIds()
         );
     }
 

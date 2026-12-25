@@ -14,5 +14,6 @@ public class BlockBody {
     public BlockBody(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, ModConfigs.SPEC);
         ModAttachments.TYPES.register(modBus);
+        ModMenus.register(modBus);
     }
 }

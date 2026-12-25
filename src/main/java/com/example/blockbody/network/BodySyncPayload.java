@@ -32,7 +32,7 @@ public record BodySyncPayload(int entityId, List<ResourceLocation> blocks) imple
         Entity entity = context.player().level().getEntity(payload.entityId());
         if (entity instanceof Player player) {
             player.setData(ModAttachments.BODY,
-                    new BodyData(payload.blocks(), 0, ResourceLocation.withDefaultNamespace("air")));
+                    BodyData.fromBlockIds(payload.blocks()));
         }
     }
 }

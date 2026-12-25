@@ -1,20 +1,25 @@
-# BlockBody (Minecraft 1.21.1 NeoForge)
+# BlockBody 0.4.0 (Minecraft 1.21.1, NeoForge 21.1.213, Java 21)
 
-This is the existing BlockBody source project, being updated toward the manual-equipment design.
+Pasang blok asli sebagai bagian tubuh pemain.
 
-## Current milestone
-- Blocks no longer auto-equip when broken or picked up.
-- Existing body attachment, body rendering, health bonus, sync, and `/blockbody status` code are retained.
-- Existing admin commands can set/reset body parts for testing.
+## Cara pakai
+1. Mode Survival/Adventure, buka inventory (E).
+2. Klik tombol bulat di pojok kiri atas model pemain.
+3. Klik blok di inventory, lalu klik slot Head / Body / Arm / Leg. Shift-klik juga bisa.
+4. Tombol bulat, x, Esc, atau E mengembalikan ke inventory biasa.
 
-## Important
-The requested inventory icon, interactive body-part slots, drag/drop equip, and per-block special effects are **not implemented yet** in this milestone. Do not treat this ZIP as the finished requested mod. Build with the included GitHub Actions workflow to check compilation.
+## Efek
+- Netherrack, obsidian, basalt, blackstone, ancient debris, netherite, magma: Fire Resistance.
+- Blok berat (obsidian, deepslate, anvil, blok logam, dll.): Slowness; 3 bagian atau lebih Slowness II.
+- Tiap blok memberi bonus max health sesuai tier; blok rapuh hanya 35% dari bonusnya.
 
-Minecraft: 1.21.1  
-NeoForge: 21.1.213  
-Java: 21
+## Perintah
+`/blockbody status`, `/blockbody reset [bagian]`, `/blockbody set <bagian> <blok>` (op).
 
-### Efek blok (tahap awal)
-- Blok seperti netherrack, obsidian, basalt, blackstone, ancient debris, netherite block, dan magma block memberi Fire Resistance selama dipasang.
-- Blok berat seperti obsidian, deepslate, anvil, blok logam, ancient debris, dan netherite block memberi Slowness. Tiga atau lebih bagian berat memberi Slowness II.
-- Efek diperbarui berdasarkan blok yang sedang terpasang. GUI equip manual masih belum selesai pada tahap ini.
+## Catatan
+- Blok terpasang tetap ada setelah mati.
+- Data blok dari versi 0.3.x tidak dibawa, karena dulu bukan item sungguhan.
+- Tombol belum ada di inventory Creative.
+
+## Build
+GitHub Actions (`.github/workflows/build.yml`) atau `gradle build` dengan Gradle 8.14.3 dan JDK 21.

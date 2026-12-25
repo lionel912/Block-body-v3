@@ -4,63 +4,73 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Blok tiap bagian tubuh. "air" berarti bagian normal (skin asli). */
-public record BodyData(List<ResourceLocation> blocks, int next, ResourceLocation last) {
-    private static final ResourceLocation NONE = ResourceLocation.withDefaultNamespace("air");
+/**
+ * Item blok yang terpasang di tiap bagian tubuh (urutan = BodyPart).
+ * ItemStack disimpan utuh supaya nama, enchantment, dan data lain tidak hilang.
+ */
+public record BodyData(List<ItemStack> items) {
+    public static final int SIZE = BodyPart.values().length;
 
     public static final Codec<BodyData> CODEC = RecordCodecBuilder.create(i -> i.group(
-            ResourceLocation.CODEC.listOf().fieldOf("blocks").forGetter(BodyData::blocks),
-            Codec.INT.fieldOf("next").forGetter(BodyData::next),
-            ResourceLocation.CODEC.fieldOf("last").forGetter(BodyData::last)
+            ItemStack.OPTIONAL_CODEC.listOf().optionalFieldOf("items", List.of()).forGetter(BodyData::items)
     ).apply(i, BodyData::new));
 
-    public static BodyData createDefault() {
-        List<ResourceLocation> ids = new ArrayList<>();
-        for (int n = 0; n < BodyPart.values().length; n++) {
-            ids.add(NONE);
+    /** Selalu enam entri, dan selalu salinan supaya data tidak bisa diubah dari luar. */
+    public BodyData {
+        List<ItemStack> copy = new ArrayList<>(SIZE);
+        for (int n = 0; n < SIZE; n++) {
+            copy.add(n < items.size() ? items.get(n).copy() : ItemStack.EMPTY);
         }
-        return new BodyData(List.copyOf(ids), 0, NONE);
+        items = List.copyOf(copy);
+    }
+
+    public static BodyData createDefault() {
+        return new BodyData(List.of());
+    }
+
+    public ItemStack item(BodyPart part) {
+        return items.get(part.ordinal()).copy();
     }
 
     public BlockState state(BodyPart part) {
-        ResourceLocation id = part.ordinal() < blocks.size() ? blocks.get(part.ordinal()) : NONE;
-        return BuiltInRegistries.BLOCK.get(id).defaultBlockState();
+        ItemStack stack = items.get(part.ordinal());
+        if (!stack.isEmpty() && stack.getItem() instanceof BlockItem blockItem) {
+            return blockItem.getBlock().defaultBlockState();
+        }
+        return Blocks.AIR.defaultBlockState();
     }
 
-    private List<ResourceLocation> copyIds() {
-        List<ResourceLocation> ids = new ArrayList<>();
+    public BodyData withItem(BodyPart part, ItemStack stack) {
+        List<ItemStack> copy = new ArrayList<>(items);
+        copy.set(part.ordinal(), stack);
+        return new BodyData(copy);
+    }
+
+    /** ID blok untuk dikirim ke client (hanya untuk rendering). */
+    public List<ResourceLocation> blockIds() {
+        List<ResourceLocation> ids = new ArrayList<>(SIZE);
         for (BodyPart part : BodyPart.values()) {
             ids.add(BuiltInRegistries.BLOCK.getKey(state(part).getBlock()));
         }
         return ids;
     }
 
-    /** Isi bagian kosong dulu, lalu bergiliran. Blok yang sama berturut-turut diabaikan. */
-    public BodyData withNewBlock(Block block) {
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
-        if (id.equals(last)) {
-            return this;
+    /** Dipakai client untuk membangun data tampilan dari paket sinkronisasi. */
+    public static BodyData fromBlockIds(List<ResourceLocation> ids) {
+        List<ItemStack> stacks = new ArrayList<>(SIZE);
+        for (ResourceLocation id : ids) {
+            Block block = BuiltInRegistries.BLOCK.get(id);
+            stacks.add(new ItemStack(block));
         }
-        int size = BodyPart.values().length;
-        List<ResourceLocation> ids = copyIds();
-        int index = ids.indexOf(NONE);
-        if (index < 0) {
-            index = Math.floorMod(next, size);
-        }
-        ids.set(index, id);
-        return new BodyData(List.copyOf(ids), (index + 1) % size, id);
-    }
-
-    /** Pasang atau lepas (air) satu bagian. */
-    public BodyData withPart(BodyPart part, Block block) {
-        List<ResourceLocation> ids = copyIds();
-        ids.set(part.ordinal(), BuiltInRegistries.BLOCK.getKey(block));
-        return new BodyData(List.copyOf(ids), next, NONE);
+        return new BodyData(stacks);
     }
 }

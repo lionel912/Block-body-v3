@@ -5,7 +5,7 @@ import com.example.blockbody.data.BodyData;
 import com.example.blockbody.data.BodyPart;
 import com.example.blockbody.data.ModAttachments;
 import com.example.blockbody.health.HealthBonus;
-import com.example.blockbody.network.ModNetwork;
+import com.example.blockbody.menu.BodyMenu;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -13,6 +13,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -32,7 +33,9 @@ public final class BodyCommand {
         LiteralArgumentBuilder<CommandSourceStack> reset = Commands.literal("reset")
                 .executes(c -> {
                     ServerPlayer player = c.getSource().getPlayerOrException();
-                    save(player, BodyData.createDefault());
+                    for (BodyPart part : BodyPart.values()) {
+                        replace(player, part, ItemStack.EMPTY);
+                    }
                     return 1;
                 });
         LiteralArgumentBuilder<CommandSourceStack> set = Commands.literal("set")
@@ -67,13 +70,26 @@ public final class BodyCommand {
     private static int setPart(CommandSourceStack source, BodyPart part, Block block)
             throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        save(player, player.getData(ModAttachments.BODY).withPart(part, block));
+        ItemStack stack = new ItemStack(block);
+        if (block != Blocks.AIR && !BodyMenu.isBodyBlock(stack)) {
+            source.sendFailure(Component.literal("Blok itu tidak bisa dipasang ke tubuh."));
+            return 0;
+        }
+        replace(player, part, stack);
         return 1;
     }
 
-    private static void save(ServerPlayer player, BodyData data) {
-        player.setData(ModAttachments.BODY, data);
-        HealthBonus.apply(player);
-        ModNetwork.syncToAll(player);
+    /** Ganti isi satu bagian; item lama dikembalikan ke pemain. */
+    private static void replace(ServerPlayer player, BodyPart part, ItemStack stack) {
+        // Tutup menu dulu supaya isi slot yang terbuka tidak menimpa data (mencegah duplikasi).
+        if (player.containerMenu instanceof BodyMenu) {
+            player.closeContainer();
+        }
+        BodyData data = player.getData(ModAttachments.BODY);
+        ItemStack old = data.item(part);
+        BodyMenu.save(player, data.withItem(part, stack));
+        if (!old.isEmpty()) {
+            player.getInventory().placeItemBackInInventory(old);
+        }
     }
 }
