@@ -76,6 +76,7 @@ public final class HealthBonus {
     }
 
     private static boolean isEasyBlock(String n) {
+        if (n.contains("sandstone")) return false;
         return hasAny(n, "dirt", "grass_block", "sand", "gravel", "clay", "leaves", "wool",
                 "carpet", "glass", "pane", "flower", "tulip", "orchid", "daisy", "poppy",
                 "torch", "button", "pressure_plate", "sapling", "mushroom", "moss_carpet",

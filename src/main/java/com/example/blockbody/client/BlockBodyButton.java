@@ -12,9 +12,17 @@ public class BlockBodyButton extends AbstractButton {
     private static final int SIZE = 13;
     private final AbstractContainerScreen<?> screen;
     private final Runnable action;
+    private final int offsetX;
+    private final int offsetY;
 
     public BlockBodyButton(AbstractContainerScreen<?> screen, Runnable action) {
-        super(screen.getGuiLeft() + 27, screen.getGuiTop() + 9, SIZE, SIZE, Component.literal("BlockBody"));
+        this(screen, 27, 9, action);
+    }
+
+    public BlockBodyButton(AbstractContainerScreen<?> screen, int offsetX, int offsetY, Runnable action) {
+        super(screen.getGuiLeft() + offsetX, screen.getGuiTop() + offsetY, SIZE, SIZE, Component.literal("BlockBody"));
+        this.offsetX = offsetX;
+        this.offsetY = offsetY;
         this.screen = screen;
         this.action = action;
         setTooltip(Tooltip.create(Component.literal("BlockBody")));
@@ -28,7 +36,7 @@ public class BlockBodyButton extends AbstractButton {
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         // Ikut bergeser saat recipe book dibuka atau ditutup.
-        setPosition(screen.getGuiLeft() + 27, screen.getGuiTop() + 9);
+        setPosition(screen.getGuiLeft() + offsetX, screen.getGuiTop() + offsetY);
         int border = isHoveredOrFocused() ? 0xFFFFFFFF : 0xFF373737;
         fillCircle(g, SIZE / 2.0F, border);
         fillCircle(g, SIZE / 2.0F - 1.0F, 0xFFC6C6C6);

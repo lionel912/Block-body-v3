@@ -1,6 +1,8 @@
 package com.example.blockbody.client;
 
+import com.example.blockbody.health.BodyAbilities;
 import net.minecraft.ChatFormatting;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -47,6 +49,15 @@ public class BlockTooltipEvents {
         BlockState state = blockItem.getBlock().defaultBlockState();
         List<Component> lines = new ArrayList<>();
 
+        if (state.is(BodyAbilities.GRANTS_FIRE_RESISTANCE)) {
+            lines.add(Component.literal(" • Efek Fire Resistance").withStyle(ChatFormatting.GOLD));
+        }
+        if (state.is(BodyAbilities.GRANTS_NIGHT_VISION)) {
+            lines.add(Component.literal(" • Kepala: Night Vision").withStyle(ChatFormatting.AQUA));
+        }
+        if (state.is(Blocks.CRAFTING_TABLE)) {
+            lines.add(Component.literal(" • Badan: Crafting 3x3").withStyle(ChatFormatting.GREEN));
+        }
         if (state.is(FALL_SOFT)) {
             lines.add(Component.literal(" • Feather Falling (Fall Soft)").withStyle(ChatFormatting.AQUA));
         }
@@ -54,13 +65,13 @@ public class BlockTooltipEvents {
             lines.add(Component.literal(" • Speed").withStyle(ChatFormatting.GREEN));
         }
         if (state.is(FIRE_RESISTANT)) {
-            lines.add(Component.literal(" • Fire Resistance").withStyle(ChatFormatting.GOLD));
+            lines.add(Component.literal(" • Tahan api -15% per bagian").withStyle(ChatFormatting.GOLD));
         }
         if (state.is(HEAVY)) {
             lines.add(Component.literal(" • Heavy").withStyle(ChatFormatting.GRAY));
         }
         if (state.is(EASY_BREAK)) {
-            lines.add(Component.literal(" • Fragile (Max HP -)").withStyle(ChatFormatting.RED));
+            lines.add(Component.literal(" • Rapuh (bonus HP kecil)").withStyle(ChatFormatting.RED));
         }
 
         if (state.is(TIER_4)) {

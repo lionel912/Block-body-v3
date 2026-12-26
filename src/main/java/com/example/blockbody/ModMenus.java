@@ -1,5 +1,6 @@
 package com.example.blockbody;
 
+import com.example.blockbody.menu.BodyCraftingMenu;
 import com.example.blockbody.menu.BodyMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -17,6 +18,10 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<BodyMenu>> BODY =
             MENUS.register("body", () -> IMenuTypeExtension.create(
                     (windowId, inventory, data) -> new BodyMenu(windowId, inventory)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<BodyCraftingMenu>> CRAFTING =
+            MENUS.register("crafting", () -> IMenuTypeExtension.create(
+                    (windowId, inventory, data) -> new BodyCraftingMenu(windowId, inventory)));
 
     public static void register(IEventBus bus) {
         MENUS.register(bus);

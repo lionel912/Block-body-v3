@@ -18,11 +18,16 @@ public final class ModNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("3");
+        var registrar = event.registrar("4");
         registrar.playToServer(
                 OpenBodyMenuPayload.TYPE,
                 OpenBodyMenuPayload.STREAM_CODEC,
                 OpenBodyMenuPayload::handle
+        );
+        registrar.playToServer(
+                OpenCraftingPayload.TYPE,
+                OpenCraftingPayload.STREAM_CODEC,
+                OpenCraftingPayload::handle
         );
         registrar.playToClient(
                 BouncePayload.TYPE,

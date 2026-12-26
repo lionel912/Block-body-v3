@@ -1,6 +1,7 @@
 package com.example.blockbody.network;
 
 import com.example.blockbody.BlockBody;
+import com.example.blockbody.menu.BodyCraftingMenu;
 import com.example.blockbody.menu.BodyMenu;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
@@ -29,8 +30,9 @@ public record OpenBodyMenuPayload() implements CustomPacketPayload {
         if (!(context.player() instanceof ServerPlayer player)) return;
         // Hanya dari inventory biasa, dan tidak sambil memegang item di kursor.
         if (!player.isAlive() || player.isSpectator()
-                || player.containerMenu != player.inventoryMenu
-                || !player.inventoryMenu.getCarried().isEmpty()) {
+                || (player.containerMenu != player.inventoryMenu
+                        && !(player.containerMenu instanceof BodyCraftingMenu))
+                || !player.containerMenu.getCarried().isEmpty()) {
             return;
         }
         // Kembalikan isi grid crafting 2x2 ke inventory sebelum pindah menu.

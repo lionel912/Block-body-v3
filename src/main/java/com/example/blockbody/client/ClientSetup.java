@@ -20,6 +20,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.BODY.get(), BlockBodyScreen::new);
+        event.register(ModMenus.CRAFTING.get(), BodyCraftingScreen::new);
     }
 
     @SubscribeEvent

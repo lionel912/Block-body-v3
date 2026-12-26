@@ -1,4 +1,4 @@
-# BlockBody 0.5.0 (Minecraft 1.21.1, NeoForge 21.1.213, Java 21)
+# BlockBody 0.6.0 (Minecraft 1.21.1, NeoForge 21.1.213, Java 21)
 
 Pasang blok asli sebagai bagian tubuh pemain.
 
@@ -17,6 +17,12 @@ Pasang blok asli sebagai bagian tubuh pemain.
 - Berat: -4% speed per bagian. Es, redstone block, powered rail di kaki: +8% per kaki.
 - Menambang: tangan utama kosong + lengan utama lebih keras dari target.
 - Bonus max health sesuai tier.
+
+## Kemampuan (0.6.0)
+- Stone di bagian mana pun: efek Fire Resistance.
+- Torch di kepala: Night Vision.
+- Crafting Table di badan: tombol inventory (E) membuka crafting 3x3 (Survival/Adventure).
+- Setelah blok dilepas, efek langsung hilang.
 
 ## Perintah
 `/blockbody status`, `/blockbody reset [bagian]`, `/blockbody set <bagian> <blok>` (op).

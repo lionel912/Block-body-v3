@@ -135,7 +135,7 @@ public class BodyMenu extends AbstractContainerMenu {
         };
     }
 
-    private static Slot armorSlot(Inventory inventory, Player owner, EquipmentSlot type,
+    static Slot armorSlot(Inventory inventory, Player owner, EquipmentSlot type,
                                   ResourceLocation icon, int index, int y) {
         return new Slot(inventory, index, 8, y) {
             @Override
